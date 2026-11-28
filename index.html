@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <title>RailWeight | Sistema de Estimación de Masa Ferroviaria</title>
+
+    <!-- Favicon SVG integrado (elimina el error 404 en consola) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232E7D32'/%3E%3Cpath fill='%23fff' d='M18 16h28a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6h-3l4 6h-6l-4-6H27l-4 6h-6l4-6h-3a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6zm0 8v10h28V24H18zm5 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm18 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'/%3E%3C/svg%3E">
 
     <!-- Fuentes: Poppins y Lato -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,8 +14,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
     <!-- Bootstrap 5.3 y Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" crossorigin="anonymous">
 
     <!-- Hoja de estilos -->
     <link rel="stylesheet" href="styles.css">
@@ -21,90 +23,111 @@
 <body>
 
 <!-- ================= PANTALLA DE INICIO DE SESIÓN Y RECUPERACIÓN ================= -->
-<div class="rw-login-overlay" id="loginOverlay">
+<div class="rw-login-overlay" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="rw-login-card">
         <div class="text-center mb-4">
-            <div class="rw-logo-box mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.6rem;">
+            <div class="rw-logo-box rw-logo-lg mx-auto mb-3">
                 <i class="bi bi-train-freight-front"></i>
             </div>
-            <h2 class="fw-bold mb-1" style="font-size: 1.4rem;">RailWeight</h2>
+            <h2 class="fw-bold mb-1 fs-4" id="loginTitle">RailWeight</h2>
             <p class="text-muted small mb-0">Control de Carga Ferroviaria • Corredor Interoceánico</p>
         </div>
 
-        <div id="loginAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
-        <div id="loginSuccess" class="alert alert-success py-2 small d-none" role="alert"></div>
+        <!-- Estado inicial de verificación (evita parpadeo del formulario al recargar con sesión activa) -->
+        <div id="loginCheckingState" class="text-center py-4">
+            <div class="spinner-border text-success mb-3" role="status" aria-hidden="true"></div>
+            <p class="small text-muted mb-0">Verificando sesión segura...</p>
+        </div>
 
-        <!-- Vista A: Inicio de Sesión -->
-        <div id="panelLogin">
-            <form id="formLogin" autocomplete="off">
-                <div class="mb-3">
-                    <label class="rw-form-label" for="loginEmail">Correo Electrónico Operativo</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-envelope-fill text-secondary"></i></span>
-                        <input type="email" id="loginEmail" class="form-control" placeholder="operador@correo.com" required maxlength="80">
+        <div id="loginAuthContent" class="d-none">
+            <div id="loginAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
+            <div id="loginSuccess" class="alert alert-success py-2 small d-none" role="alert"></div>
+
+            <!-- Vista A: Inicio de Sesión -->
+            <div id="panelLogin">
+                <form id="formLogin" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="rw-form-label" for="loginEmail">Correo Electrónico Operativo</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-envelope-fill text-secondary"></i></span>
+                            <input type="email" id="loginEmail" class="form-control" placeholder="operador@correo.com" required maxlength="80" autocomplete="username">
+                        </div>
                     </div>
-                </div>
 
-                <div class="mb-3">
-                    <label class="rw-form-label" for="loginPassword">Contraseña de Acceso</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-lock-fill text-secondary"></i></span>
-                        <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required maxlength="60">
+                    <div class="mb-3">
+                        <label class="rw-form-label" for="loginPassword">Contraseña de Acceso</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock-fill text-secondary"></i></span>
+                            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required maxlength="60" autocomplete="current-password">
+                            <button type="button" class="btn btn-outline-secondary btn-toggle-pass" data-target="loginPassword" aria-label="Mostrar u ocultar contraseña">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-                <div class="text-end mb-3">
-                    <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 text-success fw-semibold" id="btnMostrarRecuperar">
-                        ¿Olvidaste tu contraseña?
+                    <div class="text-end mb-3">
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 text-success fw-semibold" id="btnMostrarRecuperar">
+                            ¿Olvidaste tu contraseña?
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold" id="btnSubmitLogin">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
                     </button>
-                </div>
+                </form>
+            </div>
 
-                <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold" id="btnSubmitLogin">
-                    <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
-                </button>
-            </form>
-        </div>
-
-        <!-- Vista B: Solicitar Recuperación por Correo -->
-        <div id="panelRecuperar" class="d-none">
-            <p class="small text-muted mb-3">
-                Ingresa el correo registrado en tu cuenta. Recibirás un enlace seguro para restablecer tu contraseña.
-            </p>
-            <form id="formRecuperar" autocomplete="off">
-                <div class="mb-3">
-                    <label class="rw-form-label" for="recuperarEmail">Correo Electrónico</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-envelope-at text-secondary"></i></span>
-                        <input type="email" id="recuperarEmail" class="form-control" placeholder="operador@correo.com" required maxlength="80">
+            <!-- Vista B: Solicitar Recuperación por Correo -->
+            <div id="panelRecuperar" class="d-none">
+                <p class="small text-muted mb-3">
+                    Ingresa el correo registrado en tu cuenta. Recibirás un enlace seguro para restablecer tu contraseña.
+                </p>
+                <form id="formRecuperar" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="rw-form-label" for="recuperarEmail">Correo Electrónico</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-envelope-at text-secondary"></i></span>
+                            <input type="email" id="recuperarEmail" class="form-control" placeholder="operador@correo.com" required maxlength="80">
+                        </div>
                     </div>
-                </div>
-                <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold mb-2">
-                    <i class="bi bi-send-fill me-2"></i>Enviar Enlace de Recuperación
-                </button>
-                <button type="button" class="btn btn-outline-secondary w-100 btn-sm" id="btnVolverLogin">
-                    Volver al Inicio de Sesión
-                </button>
-            </form>
-        </div>
+                    <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold mb-2" id="btnSubmitRecuperar">
+                        <i class="bi bi-send-fill me-2"></i>Enviar Enlace de Recuperación
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary w-100 btn-sm" id="btnVolverLogin">
+                        Volver al Inicio de Sesión
+                    </button>
+                </form>
+            </div>
 
-        <!-- Vista C: Definir Nueva Contraseña (al volver desde el enlace del correo) -->
-        <div id="panelNuevaPass" class="d-none">
-            <p class="small text-muted mb-3">
-                Enlace verificado. Define tu nueva contraseña operativa (mínimo 8 caracteres).
-            </p>
-            <form id="formNuevaPass" autocomplete="off">
-                <div class="mb-3">
-                    <label class="rw-form-label" for="resetNewPass">Nueva Contraseña</label>
-                    <input type="password" id="resetNewPass" class="form-control" minlength="8" maxlength="60" required>
-                </div>
-                <div class="mb-3">
-                    <label class="rw-form-label" for="resetConfirmPass">Confirmar Nueva Contraseña</label>
-                    <input type="password" id="resetConfirmPass" class="form-control" minlength="8" maxlength="60" required>
-                </div>
-                <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold">
-                    <i class="bi bi-key-fill me-2"></i>Guardar Nueva Contraseña
-                </button>
-            </form>
+            <!-- Vista C: Definir Nueva Contraseña -->
+            <div id="panelNuevaPass" class="d-none">
+                <p class="small text-muted mb-3">
+                    Enlace verificado. Define tu nueva contraseña (mínimo 8 caracteres, incluyendo mayúscula, minúscula y número).
+                </p>
+                <form id="formNuevaPass" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="rw-form-label" for="resetNewPass">Nueva Contraseña</label>
+                        <div class="input-group">
+                            <input type="password" id="resetNewPass" class="form-control" minlength="8" maxlength="60" required autocomplete="new-password">
+                            <button type="button" class="btn btn-outline-secondary btn-toggle-pass" data-target="resetNewPass" aria-label="Mostrar u ocultar contraseña">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="rw-form-label" for="resetConfirmPass">Confirmar Nueva Contraseña</label>
+                        <div class="input-group">
+                            <input type="password" id="resetConfirmPass" class="form-control" minlength="8" maxlength="60" required autocomplete="new-password">
+                            <button type="button" class="btn btn-outline-secondary btn-toggle-pass" data-target="resetConfirmPass" aria-label="Mostrar u ocultar contraseña">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold" id="btnSubmitNuevaPass">
+                        <i class="bi bi-key-fill me-2"></i>Guardar Nueva Contraseña
+                    </button>
+                </form>
+            </div>
         </div>
 
         <div class="mt-4 pt-3 border-top text-center">
@@ -113,11 +136,14 @@
     </div>
 </div>
 
-<!-- ================= APLICACIÓN PRINCIPAL ================= -->
-<div class="rw-layout" id="appLayout">
+<!-- Backdrop para menú lateral en pantallas móviles -->
+<div class="rw-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<!-- ================= APLICACIÓN PRINCIPAL (BLOQUEADA CON INERT HASTA INICIAR SESIÓN) ================= -->
+<div class="rw-layout" id="appLayout" inert aria-hidden="true">
 
     <!-- BARRA LATERAL IZQUIERDA DESPLEGABLE (SIDEBAR) -->
-    <aside class="rw-sidebar" id="sidebar">
+    <aside class="rw-sidebar" id="sidebar" aria-label="Menú principal">
         <div class="rw-sidebar-brand">
             <div class="rw-logo-box">
                 <i class="bi bi-train-freight-front"></i>
@@ -128,43 +154,44 @@
             </div>
         </div>
 
-        <!-- Resumen del operador autenticado -->
-        <div class="rw-sidebar-user" id="sidebarUserCard" title="Ver mi perfil">
+        <!-- Resumen del operador autenticado (botón accesible por teclado) -->
+        <button type="button" class="rw-sidebar-user" id="sidebarUserCard" title="Ver perfil del operador">
             <div class="rw-avatar" id="sidebarAvatar">--</div>
-            <div class="rw-user-info">
+            <div class="rw-user-info text-start">
                 <div class="rw-user-name" id="sidebarUserName">Cargando...</div>
                 <div class="rw-user-role" id="sidebarUserStation">Estación</div>
             </div>
-        </div>
+        </button>
 
         <div class="rw-nav-section-label">MENÚ OPERATIVO</div>
         <ul class="rw-nav-list">
             <li>
-                <button class="rw-nav-link active" data-tab="tab-calculo">
+                <button type="button" class="rw-nav-link active" data-tab="tab-calculo">
                     <i class="bi bi-calculator-fill"></i>
                     <span>Cálculo y Sensores</span>
                 </button>
             </li>
             <li>
-                <button class="rw-nav-link" data-tab="tab-registros">
+                <button type="button" class="rw-nav-link" data-tab="tab-registros">
                     <i class="bi bi-journal-text"></i>
                     <span>Historial de Registros</span>
                 </button>
             </li>
             <li>
-                <button class="rw-nav-link" data-tab="tab-catalogo">
+                <button type="button" class="rw-nav-link" data-tab="tab-catalogo">
                     <i class="bi bi-box-seam"></i>
                     <span>Catálogo y Contenedor</span>
                 </button>
             </li>
-            <li>
-                <button class="rw-nav-link" data-tab="tab-conexion">
+            <!-- Restringido por principio de mínimo privilegio: visible únicamente para Admin -->
+            <li class="d-none" id="navItemConexion">
+                <button type="button" class="rw-nav-link" data-tab="tab-conexion">
                     <i class="bi bi-hdd-network"></i>
                     <span>Conexión ESP32 y Red</span>
                 </button>
             </li>
             <li>
-                <button class="rw-nav-link" data-tab="tab-perfil">
+                <button type="button" class="rw-nav-link" data-tab="tab-perfil">
                     <i class="bi bi-person-badge"></i>
                     <span>Perfil del Operador</span>
                 </button>
@@ -173,8 +200,8 @@
 
         <div class="rw-sidebar-footer">
             <div class="rw-status-pill">
-                <span class="rw-dot-online" id="espStatusDot"></span>
-                <span class="rw-status-text" id="espStatusText">BD conectada • En espera ESP32</span>
+                <span class="rw-dot-status status-waiting" id="espStatusDot"></span>
+                <span class="rw-status-text" id="espStatusText">En espera del ESP32</span>
             </div>
         </div>
     </aside>
@@ -184,23 +211,23 @@
 
         <!-- Cabecera Superior -->
         <header class="rw-header">
-            <div class="d-flex align-items-center gap-3">
-                <button class="rw-toggle-btn" id="btnToggleSidebar" title="Mostrar u ocultar menú lateral">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <button type="button" class="rw-toggle-btn flex-shrink-0" id="btnToggleSidebar" aria-label="Mostrar u ocultar menú lateral" aria-expanded="true">
                     <i class="bi bi-list"></i>
                 </button>
-                <div>
-                    <h1 class="rw-page-title" id="pageTitle">Cálculo de Masa y Monitoreo Longitudinal</h1>
-                    <p class="rw-page-subtitle mb-0" id="pageSubtitle">Estimación volumétrica mediante arreglo lineal de 5 sensores ultrasónicos</p>
+                <div class="min-w-0">
+                    <h1 class="rw-page-title text-truncate" id="pageTitle">Cálculo de Masa y Monitoreo Longitudinal</h1>
+                    <p class="rw-page-subtitle text-truncate mb-0" id="pageSubtitle">Estimación volumétrica mediante arreglo lineal de 5 sensores ultrasónicos</p>
                 </div>
             </div>
 
-            <div class="d-flex align-items-center gap-3">
-                <div class="rw-header-badge d-none d-md-flex align-items-center">
+            <div class="d-flex align-items-center gap-2 gap-md-3 flex-shrink-0">
+                <div class="rw-header-badge d-none d-lg-flex align-items-center">
                     <i class="bi bi-geo-alt-fill text-success me-2"></i>
                     <span>Tabasco • <strong id="headerStationText">Estación</strong></span>
                 </div>
-                <button class="btn rw-btn-orange btn-sm px-3 py-2" id="btnQuickSim" title="Leer última medición enviada por el ESP32">
-                    <i class="bi bi-arrow-repeat me-1"></i> Solicitar Lectura
+                <button type="button" class="btn rw-btn-orange btn-sm px-3 py-2" id="btnQuickSim" title="Sincronizar última lectura real del ESP32">
+                    <i class="bi bi-arrow-repeat me-1"></i> <span class="d-none d-sm-inline">Sincronizar ESP32</span>
                 </button>
             </div>
         </header>
@@ -216,12 +243,17 @@
                 <!-- BANNER DE RESULTADO PRINCIPAL -->
                 <div class="rw-result-banner mb-4">
                     <div class="row align-items-center g-4">
-                        <div class="col-12 col-lg-5 border-end-lg">
-                            <span class="rw-result-tag">MASA ESTIMADA DEL CONTENEDOR</span>
-                            <div class="d-flex align-items-baseline gap-2 mt-1">
+                        <div class="col-12 col-lg-5 rw-divider-lg">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <span class="rw-result-tag">MASA ESTIMADA DEL CONTENEDOR</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle" id="badgeModoBanner">
+                                    <i class="bi bi-broadcast me-1"></i>En Vivo (ESP32)
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-baseline gap-2 mt-1 flex-wrap">
                                 <span class="rw-main-weight" id="resMasaKg">0.00</span>
                                 <span class="rw-main-unit">kg</span>
-                                <span class="rw-sub-weight ms-2" id="resMasaGramos">(0 g)</span>
+                                <span class="rw-sub-weight ms-1" id="resMasaGramos">(0 g)</span>
                             </div>
                             <p class="rw-result-meta mb-0 mt-1">
                                 Material: <strong id="resMaterialNombre">--</strong> • Densidad: <strong id="resDensidadVal">0.00 g/cm³</strong>
@@ -245,7 +277,7 @@
                                     </div>
                                 </div>
                                 <div class="col-12 col-sm-4">
-                                    <button class="btn rw-btn-green w-100 py-3 fw-semibold shadow-sm" id="btnGuardarDirecto">
+                                    <button type="button" class="btn rw-btn-green w-100 py-3 fw-semibold shadow-sm" id="btnGuardarDirecto">
                                         <i class="bi bi-cloud-check-fill me-2"></i>Guardar en Historial
                                     </button>
                                 </div>
@@ -254,7 +286,13 @@
                     </div>
                 </div>
 
-                <!-- Alerta dinámica si se supera el nivel útil (11 cm) o la zona ciega del sensor -->
+                <!-- Aviso cuando el modo simulación está activo -->
+                <div id="alertaModoSimulacion" class="alert alert-info py-2 small d-none mb-3" role="status">
+                    <i class="bi bi-sliders me-1"></i>
+                    <strong>Modo Simulación Activo:</strong> Puedes ajustar las distancias manualmente. Por seguridad, el guardado en la bitácora oficial solo se habilita en <strong>Modo En Vivo (ESP32)</strong>.
+                </div>
+
+                <!-- Alerta dinámica de sensores (zona ciega < 3.0 cm, fuera de rango o sobrellenado) -->
                 <div id="alertaSensores" class="alert alert-warning py-2 small d-none mb-4" role="alert"></div>
 
                 <!-- FILA DE OPERACIÓN: PARÁMETROS + ARREGLO LINEAL DE 5 SENSORES -->
@@ -266,7 +304,6 @@
                                 <h2 class="rw-card-title"><i class="bi bi-sliders me-2 text-success"></i>Parámetros de la Carga</h2>
                             </div>
                             <div class="rw-card-body">
-                                <!-- Selector de Contenedor Registrado -->
                                 <div class="mb-3">
                                     <label class="rw-form-label" for="selectContenedor">Contenedor / Vagón Registrado</label>
                                     <select id="selectContenedor" class="form-select"></select>
@@ -318,20 +355,37 @@
                                         <span>Llenado máx. permitido:</span>
                                         <strong class="text-success" id="lblAltoUtilActivo">--</strong>
                                     </div>
-                                    <div class="d-flex justify-content-between small text-muted">
+                                    <div class="d-flex justify-content-between small text-muted mb-1">
                                         <span>Altura total a sensores:</span>
                                         <strong class="text-dark" id="lblAltoSensorActivo">--</strong>
                                     </div>
+                                    <div class="d-flex justify-content-between small text-muted">
+                                        <span>Factor de calibración:</span>
+                                        <strong class="text-dark" id="lblFactorCalActivo">1.000</strong>
+                                    </div>
                                 </div>
 
+                                <!-- Selector de Modo de Operación: En Vivo vs Simulación -->
                                 <div class="rw-sim-box p-3 rounded">
                                     <span class="d-block fw-bold small mb-2 text-dark">
-                                        <i class="bi bi-distribute-horizontal me-1 text-warning-emphasis"></i>Simular Perfil de Prueba:
+                                        <i class="bi bi-cpu me-1 text-warning-emphasis"></i>Origen de Lecturas:
                                     </span>
-                                    <div class="d-flex gap-2">
-                                        <button type="button" class="btn rw-btn-outline flex-fill btn-sm" data-preset="plana">Carga Plana</button>
-                                        <button type="button" class="btn rw-btn-outline active flex-fill btn-sm" data-preset="monticulo">Montículo</button>
-                                        <button type="button" class="btn rw-btn-outline flex-fill btn-sm" data-preset="inclinada">Inclinada</button>
+                                    <div class="btn-group w-100 mb-3" role="group" aria-label="Origen de lecturas">
+                                        <button type="button" class="btn btn-sm rw-btn-mode active" id="btnModoVivo">
+                                            <i class="bi bi-broadcast me-1"></i>En Vivo (ESP32)
+                                        </button>
+                                        <button type="button" class="btn btn-sm rw-btn-mode" id="btnModoSim">
+                                            <i class="bi bi-sliders me-1"></i>Simulación
+                                        </button>
+                                    </div>
+
+                                    <div id="bloquePresetsSim" class="d-none">
+                                        <span class="d-block fw-semibold small mb-2 text-muted">Cargar perfil teórico de prueba:</span>
+                                        <div class="d-flex gap-2">
+                                            <button type="button" class="btn rw-btn-outline flex-fill btn-sm" data-preset="plana">Plana</button>
+                                            <button type="button" class="btn rw-btn-outline flex-fill btn-sm" data-preset="monticulo">Montículo</button>
+                                            <button type="button" class="btn rw-btn-outline flex-fill btn-sm" data-preset="inclinada">Inclinada</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -345,69 +399,69 @@
                                 <h2 class="rw-card-title">
                                     <i class="bi bi-distribute-horizontal me-2 text-success"></i>Arreglo Lineal Longitudinal (5 Sensores en Fila)
                                 </h2>
-                                <span class="badge bg-light text-dark border" id="lblUltimaLecturaLive">Sin lectura en vivo</span>
+                                <span class="badge bg-light text-dark border" id="lblUltimaLecturaLive">Sin lectura del ESP32</span>
                             </div>
                             <div class="rw-card-body">
                                 <p class="text-muted small mb-3">
-                                    Los 5 sensores están alineados en una sola fila sobre el eje central. Cada sensor mide la distancia libre desde su cara inferior hasta el material, obteniendo la altura real de carga (<strong>Altura = Altura a Sensores − Distancia medida</strong>):
+                                    Los 5 sensores están alineados en fila india sobre el eje central. Cada sensor mide la distancia libre desde su cara inferior hasta el material (<strong>Altura = Altura a Sensores − Distancia medida</strong>). En modo En Vivo, las casillas permanecen protegidas contra edición manual.
                                 </p>
 
                                 <!-- Esquema de Tren en Fila India (S1 -> S2 -> S3 -> S4 -> S5) -->
                                 <div class="rw-linear-wagon mb-4">
                                     <div class="rw-wagon-direction d-flex justify-content-between small text-muted mb-2 px-1">
                                         <span><i class="bi bi-arrow-left-circle me-1"></i>Frente del Vagón</span>
-                                        <span>Eje Central Longitudinal (1 sola fila)</span>
+                                        <span class="d-none d-sm-inline">Eje Central Longitudinal (Fila India)</span>
                                         <span>Parte Posterior<i class="bi bi-arrow-right-circle ms-1"></i></span>
                                     </div>
 
                                     <div class="row g-2">
-                                        <div class="col-12 col-md">
+                                        <div class="col-6 col-sm-4 col-md">
                                             <div class="rw-sensor-box">
                                                 <span class="rw-sensor-badge">Sensor 1</span>
                                                 <small class="text-muted d-block mt-1">Sección Frontal</small>
-                                                <label class="rw-micro-lbl mt-2" for="d1">Distancia libre (cm)</label>
-                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d1" value="11.5" step="0.1" min="0" max="400">
-                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h1">4.0 cm</strong></div>
+                                                <label class="rw-micro-lbl mt-2" for="d1">Distancia (cm)</label>
+                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d1" value="" placeholder="--" step="0.1" min="0" max="400" readonly>
+                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h1">--</strong></div>
                                             </div>
                                         </div>
 
-                                        <div class="col-12 col-md">
+                                        <div class="col-6 col-sm-4 col-md">
                                             <div class="rw-sensor-box">
                                                 <span class="rw-sensor-badge">Sensor 2</span>
-                                                <small class="text-muted d-block mt-1">Intermedio Frontal</small>
-                                                <label class="rw-micro-lbl mt-2" for="d2">Distancia libre (cm)</label>
-                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d2" value="9.8" step="0.1" min="0" max="400">
-                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h2">5.7 cm</strong></div>
+                                                <small class="text-muted d-block mt-1">Intermedio F.</small>
+                                                <label class="rw-micro-lbl mt-2" for="d2">Distancia (cm)</label>
+                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d2" value="" placeholder="--" step="0.1" min="0" max="400" readonly>
+                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h2">--</strong></div>
                                             </div>
                                         </div>
 
-                                        <div class="col-12 col-md">
+                                        <div class="col-6 col-sm-4 col-md">
                                             <div class="rw-sensor-box rw-sensor-center">
                                                 <span class="rw-sensor-badge bg-success text-white">Sensor 3</span>
-                                                <small class="text-muted d-block mt-1">Centro del Vagón</small>
-                                                <label class="rw-micro-lbl mt-2" for="d3">Distancia libre (cm)</label>
-                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d3" value="8.2" step="0.1" min="0" max="400">
-                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h3">7.3 cm</strong></div>
+                                                <small class="text-muted d-block mt-1">Centro Vagón</small>
+                                                <label class="rw-micro-lbl mt-2" for="d3">Distancia (cm)</label>
+                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d3" value="" placeholder="--" step="0.1" min="0" max="400" readonly>
+                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h3">--</strong></div>
                                             </div>
                                         </div>
 
-                                        <div class="col-12 col-md">
+                                        <div class="col-6 col-sm-6 col-md">
                                             <div class="rw-sensor-box">
                                                 <span class="rw-sensor-badge">Sensor 4</span>
-                                                <small class="text-muted d-block mt-1">Intermedio Posterior</small>
-                                                <label class="rw-micro-lbl mt-2" for="d4">Distancia libre (cm)</label>
-                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d4" value="10.0" step="0.1" min="0" max="400">
-                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h4">5.5 cm</strong></div>
+                                                <small class="text-muted d-block mt-1">Intermedio P.</small>
+                                                <label class="rw-micro-lbl mt-2" for="d4">Distancia (cm)</label>
+                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d4" value="" placeholder="--" step="0.1" min="0" max="400" readonly>
+                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h4">--</strong></div>
                                             </div>
                                         </div>
 
-                                        <div class="col-12 col-md">
+                                        <div class="col-12 col-sm-6 col-md">
                                             <div class="rw-sensor-box">
                                                 <span class="rw-sensor-badge">Sensor 5</span>
-                                                <small class="text-muted d-block mt-1">Sección Posterior</small>
-                                                <label class="rw-micro-lbl mt-2" for="d5">Distancia libre (cm)</label>
-                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d5" value="11.7" step="0.1" min="0" max="400">
-                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h5">3.8 cm</strong></div>
+                                                <small class="text-muted d-block mt-1">Posterior</small>
+                                                <label class="rw-micro-lbl mt-2" for="d5">Distancia (cm)</label>
+                                                <input type="number" class="form-control form-control-sm text-center sensor-input" id="d5" value="" placeholder="--" step="0.1" min="0" max="400" readonly>
+                                                <div class="rw-sensor-height mt-2">Carga: <strong id="h5">--</strong></div>
                                             </div>
                                         </div>
                                     </div>
@@ -415,9 +469,9 @@
 
                                 <!-- Gráfica de Corte Longitudinal del Vagón -->
                                 <div class="rw-chart-box">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                                         <span class="small fw-bold text-secondary">PERFIL LONGITUDINAL DEL MATERIAL EN EL CONTENEDOR</span>
-                                        <span class="small text-muted" id="resTipoSuperficie">Distribución: Montículo Central</span>
+                                        <span class="small text-muted" id="resTipoSuperficie">Distribución: En espera de lectura</span>
                                     </div>
                                     <canvas id="chartSensores" height="90"></canvas>
                                 </div>
@@ -435,19 +489,24 @@
                     <div class="rw-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div>
                             <h2 class="rw-card-title mb-0"><i class="bi bi-journal-check me-2 text-success"></i>Bitácora de Estimaciones por Vagón</h2>
+                            <small class="text-muted" id="lblConteoHistorial">0 registros mostrados</small>
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="input-group input-group-sm rw-search-box">
+                                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                <input type="search" id="inputBuscarHistorial" class="form-control" placeholder="Buscar folio, vagón, material..." maxlength="60">
+                            </div>
                             <!-- Filtro por estación (visible para Admin y Supervisor) -->
                             <div id="bloqueFiltroEstacion" class="d-none">
-                                <select id="filtroEstacionHistorial" class="form-select form-select-sm">
+                                <select id="filtroEstacionHistorial" class="form-select form-select-sm" aria-label="Filtrar por estación">
                                     <option value="todas">Todas las estaciones de Tabasco</option>
                                 </select>
                             </div>
-                            <button class="btn rw-btn-outline btn-sm" id="btnRecargarHistorial">
+                            <button type="button" class="btn rw-btn-outline btn-sm" id="btnRecargarHistorial">
                                 <i class="bi bi-arrow-clockwise me-1"></i> Actualizar
                             </button>
-                            <button class="btn rw-btn-outline btn-sm" id="btnExportarCSV">
-                                <i class="bi bi-download me-1"></i> Exportar Reporte (CSV)
+                            <button type="button" class="btn rw-btn-outline btn-sm" id="btnExportarCSV">
+                                <i class="bi bi-download me-1"></i> Exportar CSV
                             </button>
                         </div>
                     </div>
@@ -531,7 +590,7 @@
                                             <input type="text" id="nuevoMatUso" class="form-control" placeholder="Ej. Carga industrial o agroindustrial" required maxlength="120">
                                         </div>
                                         <div class="col-12 col-md-4 d-flex align-items-end">
-                                            <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold">
+                                            <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold" id="btnSubmitMaterial">
                                                 <i class="bi bi-plus-lg me-1"></i> Guardar Material
                                             </button>
                                         </div>
@@ -560,8 +619,8 @@
                                             <tr>
                                                 <th>Vagón / Estación</th>
                                                 <th>Geometría (cm)</th>
-                                                <th>Cap. Útil</th>
-                                                <th>Estado</th>
+                                                <th>Cap. Útil / Calib.</th>
+                                                <th>Estado / Acción</th>
                                             </tr>
                                         </thead>
                                         <tbody id="tablaContenedoresBody"></tbody>
@@ -616,7 +675,7 @@
                                         </div>
                                         <div class="col-4">
                                             <label class="rw-form-label" for="inputAltoSensor">Alto a Sensores</label>
-                                            <input type="number" id="inputAltoSensor" class="form-control" value="15.5" step="0.1" min="4" max="600" required>
+                                            <input type="number" id="inputAltoSensor" class="form-control" value="15.5" step="0.1" min="5" max="600" required>
                                         </div>
                                         <div class="col-4">
                                             <label class="rw-form-label" for="inputFactorCal">Factor Calib.</label>
@@ -634,12 +693,12 @@
                                             <strong class="text-success" id="specCapacidadTotal">12,465 cm³</strong>
                                         </div>
                                         <div class="d-flex justify-content-between">
-                                            <span class="text-muted">Margen libre bajo sensores (mín. 2 cm):</span>
+                                            <span class="text-muted">Margen libre bajo sensores (mín. 3 cm):</span>
                                             <strong id="specMargenSensor">4.5 cm</strong>
                                         </div>
                                     </div>
 
-                                    <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold">
+                                    <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold" id="btnSubmitContenedor">
                                         <i class="bi bi-plus-circle me-1"></i> Registrar Contenedor en BD
                                     </button>
                                 </form>
@@ -648,37 +707,43 @@
 
                         <div class="alert alert-light border small text-muted d-none" id="avisoPermisoContenedor">
                             <i class="bi bi-lock-fill me-1 text-success"></i>
-                            Solo el <strong>Administrador de Estación</strong> puede registrar o desactivar contenedores. Puedes seleccionar cualquier contenedor activo desde <strong>Cálculo y Sensores</strong>.
+                            Solo el <strong>Administrador de Estación</strong> puede registrar, calibrar o desactivar contenedores. Puedes seleccionar cualquier contenedor activo desde <strong>Cálculo y Sensores</strong>.
                         </div>
                     </div>
                 </div>
             </section>
 
             <!-- =================================================================
-                 PESTAÑA 4: CONEXIÓN ESP32 Y SERVIDOR DE BASE DE DATOS
+                 PESTAÑA 4: CONEXIÓN ESP32 Y SERVIDOR (SOLO ADMIN)
                  ================================================================= -->
             <section class="rw-tab-pane" id="tab-conexion">
                 <div class="row g-4">
                     <div class="col-12 col-lg-6">
                         <div class="rw-card h-100">
-                            <div class="rw-card-header">
+                            <div class="rw-card-header d-flex justify-content-between align-items-center">
                                 <h2 class="rw-card-title"><i class="bi bi-wifi me-2 text-success"></i>Enlace Inalámbrico con Microcontrolador ESP32</h2>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Solo Admin</span>
                             </div>
                             <div class="rw-card-body">
                                 <p class="text-muted small">
-                                    El microcontrolador ESP32 envía las 5 distancias ultrasónicas por HTTPS hacia la función segura de la base de datos:
+                                    El microcontrolador ESP32 envía las 5 distancias ultrasónicas por HTTPS hacia la función RPC segura de la base de datos:
                                 </p>
                                 <div class="mb-3">
                                     <label class="rw-form-label" for="inputEspEndpoint">Endpoint HTTPS (RPC Supabase)</label>
-                                    <input type="text" id="inputEspEndpoint" class="form-control bg-light small" readonly>
+                                    <div class="input-group">
+                                        <input type="text" id="inputEspEndpoint" class="form-control bg-light small" readonly>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnCopiarEndpoint" title="Copiar endpoint">
+                                            <i class="bi bi-clipboard"></i>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="rw-form-label">Modo de Adquisición Configurado</label>
-                                    <input type="text" class="form-control bg-light" value="Barrido secuencial (50 ms entre sensores) + Filtro de mediana" readonly>
+                                    <label class="rw-form-label" for="inputModoAdquisicion">Modo de Adquisición Configurado</label>
+                                    <input type="text" id="inputModoAdquisicion" class="form-control bg-light" value="Barrido secuencial (50 ms entre sensores) + Filtro de mediana (5 muestras)" readonly>
                                 </div>
                                 <div class="p-3 rounded bg-light border small">
-                                    <span class="fw-bold d-block text-dark mb-1">Trama JSON esperada por el servidor:</span>
-                                    <code class="text-success">{"p_token": "CLAVE_ESP32", "p_d1": 11.5, "p_d2": 9.8, "p_d3": 8.2, "p_d4": 10.0, "p_d5": 11.7}</code>
+                                    <span class="fw-bold d-block text-dark mb-1">Contrato JSON esperado por el servidor:</span>
+                                    <code class="text-success">{"p_token": "&lt;TOKEN_SECRETO_ESP32&gt;", "p_d1": 11.5, "p_d2": 9.8, "p_d3": 8.2, "p_d4": 10.0, "p_d5": 11.7}</code>
                                 </div>
                             </div>
                         </div>
@@ -691,12 +756,12 @@
                             </div>
                             <div class="rw-card-body">
                                 <p class="text-muted small">
-                                    Estado en tiempo real de la plataforma y controles activos de protección en la base de datos:
+                                    Monitoreo en tiempo real del enlace con la base de datos y políticas de seguridad activas:
                                 </p>
                                 <ul class="list-group list-group-flush mb-3">
                                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                         <span class="text-muted">Base de Datos en la Nube:</span>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle" id="badgeEstadoBD">Conectado (PostgreSQL)</span>
+                                        <span class="badge bg-light text-dark border" id="badgeEstadoBD">Verificando...</span>
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                         <span class="text-muted">Canal Tiempo Real (ESP32):</span>
@@ -744,7 +809,7 @@
                                     </div>
                                     <div class="d-flex justify-content-between py-2 border-bottom">
                                         <span class="text-muted">Correo Registrado:</span>
-                                        <strong id="profileEmail">--</strong>
+                                        <strong id="profileEmail" class="text-break text-end">--</strong>
                                     </div>
                                     <div class="d-flex justify-content-between py-2 border-bottom">
                                         <span class="text-muted">Estación Asignada:</span>
@@ -777,19 +842,29 @@
                             </div>
                             <div class="rw-card-body">
                                 <p class="text-muted small mb-3">
-                                    Actualiza tu contraseña de acceso. Debe contener al menos 8 caracteres.
+                                    Actualiza tu contraseña de acceso. Debe tener al menos 8 caracteres, incluyendo mayúscula, minúscula y número.
                                 </p>
                                 <div id="perfilPassAlert" class="alert py-2 small d-none" role="alert"></div>
                                 <form id="formCambiarPassword" autocomplete="off">
                                     <div class="mb-3">
                                         <label class="rw-form-label" for="perfilNewPass">Nueva Contraseña</label>
-                                        <input type="password" id="perfilNewPass" class="form-control" minlength="8" maxlength="60" placeholder="Mínimo 8 caracteres" required>
+                                        <div class="input-group">
+                                            <input type="password" id="perfilNewPass" class="form-control" minlength="8" maxlength="60" placeholder="Ej. Rail2026Segura" required autocomplete="new-password">
+                                            <button type="button" class="btn btn-outline-secondary btn-toggle-pass" data-target="perfilNewPass" aria-label="Mostrar u ocultar contraseña">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                     <div class="mb-4">
                                         <label class="rw-form-label" for="perfilConfirmPass">Confirmar Nueva Contraseña</label>
-                                        <input type="password" id="perfilConfirmPass" class="form-control" minlength="8" maxlength="60" placeholder="Repite la contraseña" required>
+                                        <div class="input-group">
+                                            <input type="password" id="perfilConfirmPass" class="form-control" minlength="8" maxlength="60" placeholder="Repite la contraseña" required autocomplete="new-password">
+                                            <button type="button" class="btn btn-outline-secondary btn-toggle-pass" data-target="perfilConfirmPass" aria-label="Mostrar u ocultar contraseña">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
                                     </div>
-                                    <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold">
+                                    <button type="submit" class="btn rw-btn-green w-100 py-2 fw-semibold" id="btnSubmitPerfilPass">
                                         <i class="bi bi-shield-check me-2"></i>Actualizar Contraseña
                                     </button>
                                 </form>
@@ -801,13 +876,62 @@
 
         </div>
     </div>
-
 </div>
 
-<!-- Librerías JS: Bootstrap, Chart.js y Supabase Client v2 -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+<!-- ================= MODAL DE CONFIRMACIÓN REUTILIZABLE ================= -->
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-labelledby="modalConfirmarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold" id="modalConfirmarTitulo">Confirmar acción</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body small text-muted" id="modalConfirmarMensaje">
+                ¿Deseas continuar con esta operación?
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn rw-btn-green btn-sm fw-semibold" id="btnModalConfirmarOk">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL DE AJUSTE DE FACTOR DE CALIBRACIÓN (SOLO ADMIN) ================= -->
+<div class="modal fade" id="modalCalibracion" tabindex="-1" aria-labelledby="modalCalibracionTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold" id="modalCalibracionTitulo">
+                    <i class="bi bi-sliders text-success me-2"></i>Calibrar Contenedor
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formEditarCalibracion" autocomplete="off">
+                <div class="modal-body">
+                    <input type="hidden" id="editCalId">
+                    <p class="small text-muted mb-3">
+                        Ajusta el factor empírico de corrección volumétrica para <strong id="editCalCodigo">--</strong> (rango permitido: 0.500 a 1.500).
+                    </p>
+                    <label class="rw-form-label" for="editCalFactor">Factor de Calibración</label>
+                    <input type="number" id="editCalFactor" class="form-control" step="0.005" min="0.500" max="1.500" required>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn rw-btn-green btn-sm fw-semibold" id="btnGuardarCalibracion">Guardar Factor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ================= CONTENEDOR DE NOTIFICACIONES (TOASTS) ================= -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3 rw-toast-layer" id="rwToastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Librerías JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

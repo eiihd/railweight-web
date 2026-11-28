@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RAILWEIGHT - DISEÑO INDUSTRIAL (ESTILO NEWARK INSTRUMENTATION)
+   RAILWEIGHT - DISEÑO INDUSTRIAL RESPONSIVO (ESTILO NEWARK INSTRUMENTATION)
    Fuentes: Poppins (Indian Type Foundry) y Lato (Lukasz Dziedzic)
    ========================================================================== */
 
@@ -24,6 +24,12 @@ body {
     overflow-x: hidden;
 }
 
+/* Ocultar el botón nativo de revelar contraseña en Microsoft Edge */
+input::-ms-reveal,
+input::-ms-clear {
+    display: none !important;
+}
+
 h1, h2, h3, h4, h5, h6,
 .rw-brand-name,
 .rw-main-weight,
@@ -42,6 +48,7 @@ h1, h2, h3, h4, h5, h6,
     justify-content: center;
     z-index: 2000;
     padding: 1rem;
+    overflow-y: auto;
 }
 
 .rw-login-overlay.hidden {
@@ -58,7 +65,13 @@ h1, h2, h3, h4, h5, h6,
     border-top: 5px solid var(--rw-green);
 }
 
-/* ================= ESTRUCTURA GENERAL CON SIDEBAR DESPLEGABLE ================= */
+.rw-logo-lg {
+    width: 52px;
+    height: 52px;
+    font-size: 1.6rem;
+}
+
+/* ================= ESTRUCTURA GENERAL CON SIDEBAR ================= */
 .rw-layout {
     display: flex;
     min-height: 100vh;
@@ -70,9 +83,21 @@ h1, h2, h3, h4, h5, h6,
     color: #FFFFFF;
     display: flex;
     flex-direction: column;
-    transition: width 0.25s ease;
+    transition: width 0.25s ease, transform 0.25s ease;
     flex-shrink: 0;
-    z-index: 1000;
+    z-index: 1040;
+}
+
+.rw-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.5);
+    z-index: 1035;
+}
+
+.rw-sidebar-backdrop.show {
+    display: block;
 }
 
 .rw-layout.sidebar-collapsed .rw-sidebar {
@@ -140,7 +165,14 @@ h1, h2, h3, h4, h5, h6,
     align-items: center;
     gap: 10px;
     cursor: pointer;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    width: calc(100% - 2rem);
+    color: inherit;
+    transition: background-color 0.2s ease;
+}
+
+.rw-sidebar-user:hover {
+    background-color: #364045;
 }
 
 .rw-avatar {
@@ -229,12 +261,24 @@ h1, h2, h3, h4, h5, h6,
     color: #CFD8DC;
 }
 
-.rw-dot-online {
+.rw-dot-status {
     width: 9px;
     height: 9px;
-    background-color: #4CAF50;
     border-radius: 50%;
     flex-shrink: 0;
+}
+
+.rw-dot-status.status-online {
+    background-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.28);
+}
+
+.rw-dot-status.status-waiting {
+    background-color: #FFB300;
+}
+
+.rw-dot-status.status-offline {
+    background-color: #EF5350;
 }
 
 /* ================= CABECERA Y CONTENIDO PRINCIPAL ================= */
@@ -248,10 +292,11 @@ h1, h2, h3, h4, h5, h6,
 .rw-header {
     background-color: var(--rw-white);
     border-bottom: 1px solid var(--rw-border);
-    padding: 1rem 2rem;
+    padding: 0.9rem 1.75rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
 }
 
 .rw-toggle-btn {
@@ -273,7 +318,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .rw-page-title {
-    font-size: 1.2rem;
+    font-size: 1.18rem;
     font-weight: 600;
     margin: 0;
     color: var(--rw-charcoal);
@@ -293,7 +338,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .rw-content {
-    padding: 1.75rem 2rem;
+    padding: 1.5rem 1.75rem;
 }
 
 .rw-tab-pane {
@@ -322,7 +367,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .rw-main-weight {
-    font-size: 2.6rem;
+    font-size: 2.5rem;
     font-weight: 700;
     color: var(--rw-charcoal);
     line-height: 1.1;
@@ -400,7 +445,19 @@ h1, h2, h3, h4, h5, h6,
     border: 1px solid #FFE0B2;
 }
 
-/* Contenedor visual del arreglo en Fila India */
+.rw-btn-mode {
+    border: 1px solid #B0BEC5;
+    background-color: #FFFFFF;
+    color: var(--rw-charcoal);
+    font-weight: 600;
+}
+
+.rw-btn-mode.active {
+    background-color: var(--rw-charcoal);
+    border-color: var(--rw-charcoal);
+    color: #FFFFFF;
+}
+
 .rw-linear-wagon {
     background-color: #F1F5F9;
     border: 2px solid #CBD5E1;
@@ -414,12 +471,19 @@ h1, h2, h3, h4, h5, h6,
     border-radius: 8px;
     padding: 0.85rem;
     text-align: center;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .rw-sensor-center {
     background-color: #F1F8E9;
     border-color: #81C784;
+}
+
+.sensor-input[readonly] {
+    background-color: #F8FAFC;
+    color: var(--rw-charcoal);
+    font-weight: 700;
+    cursor: default;
 }
 
 .rw-sensor-badge {
@@ -451,15 +515,25 @@ h1, h2, h3, h4, h5, h6,
     padding: 1rem;
 }
 
-/* ================= BOTONES Y TABLAS ================= */
+.rw-search-box {
+    width: 230px;
+}
+
+/* ================= BOTONES, TABLAS Y TOASTS ================= */
 .rw-btn-green {
     background-color: var(--rw-green);
     color: #FFFFFF;
     border: none;
 }
 
-.rw-btn-green:hover {
+.rw-btn-green:hover,
+.rw-btn-green:focus {
     background-color: var(--rw-green-hover);
+    color: #FFFFFF;
+}
+
+.rw-btn-green:disabled {
+    background-color: #9CCC9F;
     color: #FFFFFF;
 }
 
@@ -470,7 +544,8 @@ h1, h2, h3, h4, h5, h6,
     font-weight: 600;
 }
 
-.rw-btn-orange:hover {
+.rw-btn-orange:hover,
+.rw-btn-orange:focus {
     background-color: #BF360C;
     color: #FFFFFF;
 }
@@ -496,11 +571,12 @@ h1, h2, h3, h4, h5, h6,
     font-weight: 600;
     padding: 0.9rem 1rem;
     border-bottom: 2px solid var(--rw-border);
+    white-space: nowrap;
 }
 
 .rw-clean-table tbody td {
-    padding: 0.9rem 1rem;
-    font-size: 0.9rem;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
 }
 
 .rw-profile-circle {
@@ -515,4 +591,71 @@ h1, h2, h3, h4, h5, h6,
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.rw-toast-layer {
+    z-index: 2100;
+}
+
+/* ================= RESPONSIVIDAD (DESKTOP, TABLET Y MÓVIL) ================= */
+@media (min-width: 992px) {
+    .rw-divider-lg {
+        border-right: 1px solid var(--rw-border);
+        padding-right: 1.5rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .rw-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 265px !important;
+        transform: translateX(-100%);
+    }
+
+    .rw-layout.mobile-menu-open .rw-sidebar {
+        transform: translateX(0);
+    }
+
+    /* En móvil nunca colapsamos a iconos; siempre se oculta/muestra completo */
+    .rw-layout.sidebar-collapsed .rw-brand-text,
+    .rw-layout.sidebar-collapsed .rw-user-info,
+    .rw-layout.sidebar-collapsed .rw-nav-section-label,
+    .rw-layout.sidebar-collapsed .rw-nav-link span,
+    .rw-layout.sidebar-collapsed .rw-status-text {
+        display: initial;
+    }
+
+    .rw-layout.sidebar-collapsed .rw-nav-link {
+        justify-content: flex-start;
+        padding: 0.8rem 1rem;
+    }
+
+    .rw-header {
+        padding: 0.85rem 1rem;
+    }
+
+    .rw-content {
+        padding: 1rem;
+    }
+
+    .rw-result-banner,
+    .rw-card-body {
+        padding: 1.1rem;
+    }
+
+    .rw-card-header {
+        padding: 0.9rem 1.1rem;
+    }
+
+    .rw-main-weight {
+        font-size: 2rem;
+    }
+
+    .rw-search-box {
+        width: 100%;
+    }
+   
 }
